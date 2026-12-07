@@ -12,15 +12,17 @@ nodeClass:
   imageFamily: AzureLinux # or Ubuntu
   osDiskSizeGB: 64
 
-# Small burstable/general SKUs are plenty for a one-shot Python job
+# Sized to the subscription's Spot quota ("Total Regional Low-priority vCPUs" = 3):
+# only 2-vCPU D-series VMs, and never more than 3 vCPUs in total -> at most one Spot node.
+# A one-shot Python job requests 0.1 CPU, so one 2-vCPU node runs many Jobs in parallel.
 requirements:
-  skuFamilies: ["D", "B"]
-  maxCpu: "5" # sku-cpu < 5  -> 2 or 4 vCPU VMs
+  skuFamilies: ["D"] # general purpose; B-series (burstable) is not offered as Spot
+  maxCpu: "3"        # sku-cpu < 3  -> 2-vCPU VMs only
   arch: ["amd64"]
 
 limits:
-  cpu: "16"
-  memory: 64Gi
+  cpu: "3"     # must stay <= Spot vCPU quota, or Azure rejects the VM
+  memory: 16Gi
 
 disruption:
   consolidationPolicy: WhenEmpty

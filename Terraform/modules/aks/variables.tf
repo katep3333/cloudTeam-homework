@@ -20,7 +20,7 @@ variable "system_node_count" {
 
 variable "system_vm_size" {
   description = "VM size for the system node pool"
-  default     = "Standard_D4as_v5"
+  default     = "Standard_D4as_v6"
   type        = string
 }
 

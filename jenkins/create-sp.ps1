@@ -4,7 +4,7 @@
 param(
     [Parameter(Mandatory = $true)] [string] $SubscriptionId,
     [string] $SpName   = "sp-cloudteam-jenkins",
-    [string] $Location = "westeurope"
+    [string] $Location = "swedencentral"
 )
 $ErrorActionPreference = "Stop"
 
@@ -29,7 +29,7 @@ foreach ($p in $providers) {
 
 Write-Host "`n== 3. vCPU quota in $Location (the project needs ~4 regular + ~2-4 Spot vCPUs)"
 az vm list-usage --location $Location `
-  --query "[?name.value=='cores' || name.value=='lowPriorityCores' || name.value=='standardDASv5Family'].{quota:localName, used:currentValue, limit:limit}" `
+  --query "[?name.value=='cores' || name.value=='lowPriorityCores' || name.value=='standardDav6Family'].{quota:localName, used:currentValue, limit:limit}" `
   -o table
 Write-Host "   'Total Regional Low-priority vCPUs' = Spot quota. If its limit is 0, Spot VMs can't start:"
 Write-Host "   request an increase in Portal > Subscriptions > Usage + quotas (or the pipeline's Jobs stay Pending)."

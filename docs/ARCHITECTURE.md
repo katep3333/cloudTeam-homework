@@ -89,7 +89,9 @@ capacity only while those Jobs are pending. An empty queue costs nothing.
   another Job processes it.
 * **Taint** `workload=ng-spot:NoSchedule` + the ScaledJob's **toleration** + **nodeSelector** = two-way pinning:
   the Jobs can only go to ng-spot, and nothing else goes there.
-* `sku-family In [D,B]`, `sku-cpu < 5` → small, cheap VMs. `limits.cpu: 16` caps total spend.
+* `sku-family In [D]`, `sku-cpu < 3` → 2-vCPU general-purpose VMs. `limits.cpu: 3` keeps the pool inside the
+  subscription's Spot quota (3 low-priority vCPUs), so at most one Spot node exists; with 0.1 CPU per Job, one
+  node runs many Jobs in parallel. Sizing NodePool limits to the quota means Karpenter never tries VMs Azure would reject.
 * `consolidationPolicy: WhenEmpty`, `consolidateAfter: 1m` → nodes are removed soon after the work is done.
 * `AKSNodeClass` holds Azure-specific settings (image family, OS disk). Each NodePool must reference one.
 

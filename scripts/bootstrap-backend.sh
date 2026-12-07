@@ -7,7 +7,7 @@
 set -euo pipefail
 
 BACKEND_FILE="${1:-Terraform/backend.hcl}"
-LOCATION="${2:-${TFSTATE_LOCATION:-westeurope}}"
+LOCATION="${2:-${TFSTATE_LOCATION:-swedencentral}}"
 
 # --- parse `key = "value"` pairs from backend.hcl ---
 hcl_value() {

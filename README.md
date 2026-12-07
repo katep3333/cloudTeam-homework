@@ -101,7 +101,7 @@ Unit tests only: `cd app && pip install -r requirements-dev.txt && python -m pyt
 |---|---|---|
 | `ACTION` | deploy | `deploy` full flow / `test` only send + verify against the deployed env / `destroy` everything |
 | `ENVIRONMENT` | test | lowercase, part of names and the state key |
-| `TFSTATE_LOCATION` | westeurope | region for the backend if it gets created |
+| `TFSTATE_LOCATION` | swedencentral | region for the backend if it gets created |
 | `AUTO_APPROVE` | false | skip manual approval after plan |
 | `BUILD_MODE` | docker | `docker` build on agent, or `acr` = `az acr build` |
 | `KEDA_VERSION` | (latest) | pin the KEDA chart version |
@@ -126,7 +126,7 @@ export TF_VAR_subscription_id=<SUBSCRIPTION_ID>
 
 ### 4.1 Terraform backend + infrastructure
 ```bash
-bash scripts/bootstrap-backend.sh Terraform/backend.hcl westeurope   # idempotent
+bash scripts/bootstrap-backend.sh Terraform/backend.hcl swedencentral   # idempotent
 cd Terraform
 terraform init -backend-config=backend.hcl -backend-config="key=cloudteam-test.tfstate"
 terraform plan -out=tfplan

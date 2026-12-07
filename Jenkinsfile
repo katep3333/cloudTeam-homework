@@ -27,7 +27,7 @@ pipeline {
     choice(name: 'ACTION', choices: ['deploy', 'test', 'destroy'],
            description: 'deploy = full one-click flow | test = only send MESSAGE_COUNT message(s) to the already-deployed env and verify the blobs | destroy = terraform destroy')
     string(name: 'ENVIRONMENT', defaultValue: 'test', description: 'Lowercase env name; goes into resource names and the state key')
-    string(name: 'TFSTATE_LOCATION', defaultValue: 'westeurope', description: 'Region for the tfstate backend if it must be created')
+    string(name: 'TFSTATE_LOCATION', defaultValue: 'swedencentral', description: 'Region for the tfstate backend if it must be created')
     booleanParam(name: 'AUTO_APPROVE', defaultValue: false, description: 'Skip the manual approval after terraform plan')
     choice(name: 'BUILD_MODE', choices: ['docker', 'acr'], description: 'docker = build on agent + push; acr = az acr build (no docker on agent)')
     string(name: 'KEDA_VERSION', defaultValue: '', description: 'Pin KEDA helm chart version (empty = latest)')

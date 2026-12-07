@@ -3,7 +3,7 @@
 ########################################################
 ##########         azure Configuration        ##########
 ########################################################
-location = "westeurope"
+location = "swedencentral" # westeurope rejects new subscriptions (RequestDisallowedByAzure)
 # subscription_id is injected by Jenkins: TF_VAR_subscription_id
 
 ########################################################
@@ -38,7 +38,7 @@ storage_account_kind = "StorageV2"
 ##########           AKS Configuration        ##########
 ########################################################
 system_node_count            = 1
-system_vm_size               = "Standard_D4as_v5"
+system_vm_size               = "Standard_D4as_v6" # offered in swedencentral + covered by quota (jenkins/check-vm-sizes.ps1)
 kubernetes_version           = "1.36"
 aks_sku_tier                 = "Free"
 private_cluster_enabled      = false

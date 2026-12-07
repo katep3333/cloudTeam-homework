@@ -58,7 +58,12 @@ The script:
 2. **Registers resource providers** (AKS, ACR, Service Bus, Storage, Managed Identity, Compute, Network).
    A brand-new subscription doesn't have them registered yet, and the first `terraform apply` would fail.
 3. **Shows vCPU quota**:
-   * *Total Regional vCPUs*: the AKS system node needs 4 (`Standard_D4as_v5`).
+   * *Total Regional vCPUs*: the AKS system node needs 4 (`Standard_D4as_v6`).
+   * **Family quota + regional availability:** a VM size is only usable if its *family* has quota AND the region
+     offers it. New subscriptions often have 0 on some families, and Azure still reports quota for families a region
+     doesn't offer (e.g. DSv4 has quota in swedencentral but isn't sold there). Check both at once:
+     `powershell -ExecutionPolicy Bypass -File .\jenkins\check-vm-sizes.ps1 -Region swedencentral`
+     and set `system_vm_size` in `terraform.tfvars` to a size from its list.
    * *Total Regional Low-priority vCPUs*: this is the **Spot quota**. If its limit is **0**, Karpenter can't
      create `ng-spot` nodes and the Jobs stay *Pending*. Request an increase in
      *Portal → Subscriptions → Usage + quotas*, or try another region. Some trial/credit-based subscription
@@ -138,7 +143,7 @@ These names must be unique across **all of Azure**. Add your initials or a short
 | `Terraform/terraform.tfvars` | `storage_account_name = "homeworkstorage"` | e.g. `katehwstore` → `katehwstoretest` |
 | `Terraform/terraform.tfvars` | `servicebus_namespace_name = "homeworkbus"` | e.g. `kate-hw-bus` → `kate-hw-bus-test` |
 
-Also confirm that AKS `1.36` is offered in the region: `az aks get-versions -l westeurope -o table`. If it
+Also confirm that AKS `1.36` is offered in the region: `az aks get-versions -l swedencentral -o table`. If it
 isn't, set `kubernetes_version` to a listed version.
 
 ## 7. First run
