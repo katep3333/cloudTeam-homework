@@ -1,6 +1,6 @@
 // One-click pipeline: tfstate backend -> Terraform -> image -> Karpenter/KEDA/ScaledJob -> E2E message test.
 //
-// Jenkins prerequisites (full setup: docs/JENKINS_SETUP.md):
+// Jenkins prerequisites (full setup: README.md, step 3):
 //   * Agent tools: az, terraform, helm, kubectl, docker (or BUILD_MODE=acr), python3, git
 //   * Plugins: Pipeline, Git, Credentials Binding, Azure Credentials (azureServicePrincipal binding)
 //   * Credential id "azure-sp": Azure Service Principal (Owner, or Contributor + User Access Administrator
