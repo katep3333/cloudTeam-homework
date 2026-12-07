@@ -1,0 +1,42 @@
+# Local Jenkins for the CloudTeam pipeline.
+#   docker compose -f jenkins/docker-compose.yml up -d --build
+#   open http://localhost:8080
+#
+# Two containers (the layout from the official Jenkins Docker install guide):
+#   jenkins - the controller, with az/terraform/helm/kubectl/docker CLI inside
+#   docker  - Docker-in-Docker engine that runs the pipeline's `docker build/push`
+#             (keeps Jenkins away from your PC's own Docker engine)
+services:
+  docker:
+    image: docker:dind
+    privileged: true # required by Docker-in-Docker
+    environment:
+      DOCKER_TLS_CERTDIR: /certs
+    volumes:
+      - docker-certs:/certs/client
+      - jenkins-home:/var/jenkins_home # same workspace path visible to the engine
+    networks: [jenkins]
+    restart: unless-stopped
+
+  jenkins:
+    build: .
+    depends_on: [docker]
+    env_file: .env # JENKINS_ADMIN_ID / JENKINS_ADMIN_PASSWORD
+    environment:
+      DOCKER_HOST: tcp://docker:2376
+      DOCKER_CERT_PATH: /certs/client
+      DOCKER_TLS_VERIFY: "1"
+    ports:
+      - "127.0.0.1:8080:8080" # only reachable from your own PC
+    volumes:
+      - jenkins-home:/var/jenkins_home # jobs, credentials, build history survive restarts
+      - docker-certs:/certs/client:ro
+    networks: [jenkins]
+    restart: unless-stopped
+
+volumes:
+  jenkins-home: {}
+  docker-certs: {}
+
+networks:
+  jenkins: {}

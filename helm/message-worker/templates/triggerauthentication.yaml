@@ -1,0 +1,10 @@
+apiVersion: keda.sh/v1alpha1
+kind: TriggerAuthentication
+metadata:
+  name: {{ .Release.Name }}-servicebus
+  labels:
+    {{- include "message-worker.labels" . | nindent 4 }}
+spec:
+  podIdentity:
+    # KEDA operator uses its own federated identity (mi-keda) to query the queue length
+    provider: azure-workload

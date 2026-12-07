@@ -1,0 +1,53 @@
+# Local stand-in for the Azure side, so the worker image can be tested with zero cloud cost:
+#   Azure Service Bus  -> official Service Bus emulator (needs a SQL Server container)
+#   Azure Blob Storage -> Azurite
+#   KEDA ScaledJob     -> `docker compose run --rm worker` (one run = one Job = one message)
+#
+# The connection strings below are the PUBLIC, well-known emulator/Azurite dev keys - not secrets.
+
+x-sb-conn: &sb_conn "Endpoint=sb://servicebus-emulator;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=SAS_KEY_VALUE;UseDevelopmentEmulator=true;"
+x-st-conn: &st_conn "DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;BlobEndpoint=http://azurite:10000/devstoreaccount1;"
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "LocalDev_Passw0rd!" # local container only
+    networks: [sb]
+
+  servicebus-emulator:
+    image: mcr.microsoft.com/azure-messaging/servicebus-emulator:latest
+    depends_on: [sqlserver]
+    environment:
+      SQL_SERVER: sqlserver
+      MSSQL_SA_PASSWORD: "LocalDev_Passw0rd!"
+      ACCEPT_EULA: "Y"
+    volumes:
+      - ./servicebus-config.json:/ServiceBus_Emulator/ConfigFiles/Config.json:ro
+    ports:
+      - "5672:5672"
+    networks: [sb]
+
+  azurite:
+    image: mcr.microsoft.com/azure-storage/azurite:latest
+    command: azurite-blob --blobHost 0.0.0.0 --blobPort 10000 --skipApiVersionCheck
+    ports:
+      - "10000:10000"
+    networks: [sb]
+
+  # The worker: not started by `up`; run it on demand like a KEDA Job would.
+  worker:
+    build: ../app
+    profiles: ["job"]
+    depends_on: [servicebus-emulator, azurite]
+    environment:
+      SERVICEBUS_CONNECTION_STRING: *sb_conn
+      STORAGE_CONNECTION_STRING: *st_conn
+      SERVICEBUS_QUEUE_NAME: homeworkqueue
+      STORAGE_CONTAINER_NAME: homeworkcon
+      RECEIVE_WAIT_SECONDS: "10"
+    networks: [sb]
+
+networks:
+  sb: {}

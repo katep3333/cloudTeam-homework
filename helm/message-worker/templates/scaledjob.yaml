@@ -1,0 +1,75 @@
+apiVersion: keda.sh/v1alpha1
+kind: ScaledJob
+metadata:
+  name: {{ .Release.Name }}
+  labels:
+    {{- include "message-worker.labels" . | nindent 4 }}
+spec:
+  pollingInterval: {{ .Values.keda.pollingInterval }}
+  minReplicaCount: {{ .Values.keda.minReplicaCount }}
+  maxReplicaCount: {{ .Values.keda.maxReplicaCount }}
+  successfulJobsHistoryLimit: {{ .Values.keda.successfulJobsHistoryLimit }}
+  failedJobsHistoryLimit: {{ .Values.keda.failedJobsHistoryLimit }}
+  scalingStrategy:
+    strategy: {{ .Values.keda.scalingStrategy }}
+  jobTargetRef:
+    backoffLimit: {{ .Values.job.backoffLimit }}
+    activeDeadlineSeconds: {{ .Values.job.activeDeadlineSeconds }}
+    ttlSecondsAfterFinished: {{ .Values.job.ttlSecondsAfterFinished }}
+    template:
+      metadata:
+        labels:
+          {{- include "message-worker.labels" . | nindent 10 }}
+          azure.workload.identity/use: "true" # opt the pod into Workload Identity
+      spec:
+        serviceAccountName: {{ .Values.serviceAccount.name }}
+        restartPolicy: Never
+        {{- with .Values.nodeSelector }}
+        nodeSelector:
+          {{- toYaml . | nindent 10 }}
+        {{- end }}
+        {{- with .Values.tolerations }}
+        tolerations:
+          {{- toYaml . | nindent 10 }}
+        {{- end }}
+        securityContext:
+          runAsNonRoot: true
+          runAsUser: 10001
+          seccompProfile:
+            type: RuntimeDefault
+        containers:
+          - name: worker
+            image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+            imagePullPolicy: {{ .Values.image.pullPolicy }}
+            env:
+              - name: SERVICEBUS_NAMESPACE
+                value: {{ .Values.azure.serviceBusNamespace | quote }}
+              - name: SERVICEBUS_QUEUE_NAME
+                value: {{ .Values.azure.queueName | quote }}
+              - name: STORAGE_ACCOUNT_URL
+                value: {{ .Values.azure.storageAccountUrl | quote }}
+              - name: STORAGE_CONTAINER_NAME
+                value: {{ .Values.azure.containerName | quote }}
+              - name: RECEIVE_WAIT_SECONDS
+                value: {{ .Values.job.receiveWaitSeconds | quote }}
+            resources:
+              {{- toYaml .Values.job.resources | nindent 14 }}
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop: ["ALL"]
+            volumeMounts:
+              - name: tmp
+                mountPath: /tmp
+        volumes:
+          - name: tmp
+            emptyDir: {}
+  triggers:
+    - type: azure-servicebus
+      metadata:
+        queueName: {{ .Values.azure.queueName | quote }}
+        namespace: {{ .Values.azure.serviceBusNamespace | trimSuffix ".servicebus.windows.net" | quote }}
+        messageCount: {{ .Values.keda.messageCount | quote }}
+      authenticationRef:
+        name: {{ .Release.Name }}-servicebus

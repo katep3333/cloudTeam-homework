@@ -1,0 +1,9 @@
+apiVersion: karpenter.azure.com/v1beta1
+kind: AKSNodeClass
+metadata:
+  name: {{ .Values.nodePoolName }}
+  labels:
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+spec:
+  imageFamily: {{ .Values.nodeClass.imageFamily }}
+  osDiskSizeGB: {{ .Values.nodeClass.osDiskSizeGB }}

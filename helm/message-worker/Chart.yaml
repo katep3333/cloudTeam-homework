@@ -1,0 +1,6 @@
+apiVersion: v2
+name: message-worker
+description: KEDA ScaledJob that drains an Azure Service Bus queue into Blob Storage (one Job per message)
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

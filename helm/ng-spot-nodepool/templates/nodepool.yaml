@@ -1,0 +1,42 @@
+apiVersion: karpenter.sh/v1
+kind: NodePool
+metadata:
+  name: {{ .Values.nodePoolName }}
+  labels:
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+spec:
+  template:
+    metadata:
+      labels:
+        {{- toYaml .Values.labels | nindent 8 }}
+    spec:
+      nodeClassRef:
+        group: karpenter.azure.com
+        kind: AKSNodeClass
+        name: {{ .Values.nodePoolName }}
+      taints:
+        - key: {{ .Values.taint.key }}
+          value: {{ .Values.taint.value }}
+          effect: {{ .Values.taint.effect }}
+      requirements:
+        - key: karpenter.sh/capacity-type
+          operator: In
+          values: ["spot"]
+        - key: kubernetes.io/os
+          operator: In
+          values: ["linux"]
+        - key: kubernetes.io/arch
+          operator: In
+          values: {{ toJson .Values.requirements.arch }}
+        - key: karpenter.azure.com/sku-family
+          operator: In
+          values: {{ toJson .Values.requirements.skuFamilies }}
+        - key: karpenter.azure.com/sku-cpu
+          operator: Lt
+          values: [{{ .Values.requirements.maxCpu | quote }}]
+  limits:
+    cpu: {{ .Values.limits.cpu | quote }}
+    memory: {{ .Values.limits.memory }}
+  disruption:
+    consolidationPolicy: {{ .Values.disruption.consolidationPolicy }}
+    consolidateAfter: {{ .Values.disruption.consolidateAfter }}

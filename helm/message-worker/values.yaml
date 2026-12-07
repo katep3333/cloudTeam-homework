@@ -1,0 +1,56 @@
+# Everything marked "set by pipeline" comes from `terraform output` (see scripts/deploy-cluster.sh)
+
+image:
+  repository: "" # set by pipeline: <acr>.azurecr.io/message-worker
+  tag: "latest"  # set by pipeline: build number / git sha
+  pullPolicy: IfNotPresent
+
+serviceAccount:
+  name: message-worker # must match Terraform var.app_service_account (federated credential subject)
+
+azure:
+  tenantId: ""              # set by pipeline
+  workerClientId: ""        # set by pipeline: mi-message-worker client id
+  serviceBusNamespace: ""   # set by pipeline: <ns>.servicebus.windows.net
+  queueName: ""             # set by pipeline
+  storageAccountUrl: ""     # set by pipeline: https://<acct>.blob.core.windows.net/
+  containerName: ""         # set by pipeline
+
+keda:
+  # KEDA operator authenticates with ITS OWN workload identity (mi-keda),
+  # configured when KEDA is installed (podIdentity.azureWorkload.*).
+  messageCount: "1"       # 1 message -> 1 Job
+  pollingInterval: 10
+  minReplicaCount: 0      # scale from zero
+  maxReplicaCount: 10
+  successfulJobsHistoryLimit: 5
+  failedJobsHistoryLimit: 5
+  scalingStrategy: accurate # accounts for jobs already running vs. queue length
+
+job:
+  backoffLimit: 2
+  activeDeadlineSeconds: 600
+  ttlSecondsAfterFinished: 3600
+  receiveWaitSeconds: 30
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+
+# Pin the Jobs to the Karpenter "ng-spot" NodePool
+nodeSelector:
+  karpenter.sh/nodepool: ng-spot
+  karpenter.sh/capacity-type: spot
+tolerations:
+  - key: workload
+    operator: Equal
+    value: ng-spot
+    effect: NoSchedule
+  # AKS taints spot capacity with this; tolerate it in case NAP applies it too
+  - key: kubernetes.azure.com/scalesetpriority
+    operator: Equal
+    value: spot
+    effect: NoSchedule

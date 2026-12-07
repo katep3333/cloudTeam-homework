@@ -1,0 +1,25 @@
+# python
+.venv/
+.venv-*/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+
+# terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+tfplan
+tfplan.txt
+crash.log
+# .terraform.lock.hcl IS committed (pins provider versions)
+
+# pipeline artifacts
+image.env
+
+# local-only
+_original_backup/
+jenkins/.env
+# personal interview prep, not submitted
+docs/WALKTHROUGH.md

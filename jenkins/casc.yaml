@@ -1,0 +1,18 @@
+# Jenkins Configuration as Code: admin user + basic security, so no setup wizard.
+# Values in ${...} come from jenkins/.env (never committed).
+jenkins:
+  systemMessage: "CloudTeam homework - local Jenkins (Docker)"
+  numExecutors: 2 # local lab: builds run on the controller itself
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: "${JENKINS_ADMIN_ID}"
+          password: "${JENKINS_ADMIN_PASSWORD}"
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
+
+unclassified:
+  location:
+    url: "http://localhost:8080/"

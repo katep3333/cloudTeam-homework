@@ -1,0 +1,27 @@
+nodePoolName: ng-spot
+
+# Taint + label so ONLY workloads that explicitly opt in (the ScaledJob) land on these nodes
+taint:
+  key: workload
+  value: ng-spot
+  effect: NoSchedule
+labels:
+  workload: ng-spot
+
+nodeClass:
+  imageFamily: AzureLinux # or Ubuntu
+  osDiskSizeGB: 64
+
+# Small burstable/general SKUs are plenty for a one-shot Python job
+requirements:
+  skuFamilies: ["D", "B"]
+  maxCpu: "5" # sku-cpu < 5  -> 2 or 4 vCPU VMs
+  arch: ["amd64"]
+
+limits:
+  cpu: "16"
+  memory: 64Gi
+
+disruption:
+  consolidationPolicy: WhenEmpty
+  consolidateAfter: 1m # scale back to zero nodes quickly once jobs finish

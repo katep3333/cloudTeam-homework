@@ -1,0 +1,6 @@
+apiVersion: v2
+name: ng-spot-nodepool
+description: Karpenter (AKS Node Auto-Provisioning) NodePool "ng-spot" backed by Spot VMs
+type: application
+version: 0.1.0
+appVersion: "1.0"
